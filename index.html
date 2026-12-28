@@ -5,17 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#081426">
   <title>Dumb Jokes — Amogacito Inc.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme: dark; --bg:#081426; --panel:#10233d; --line:#244466; --text:#e8f1ff; --muted:#9bb2ce; --accent:#65b8ff; }
+    :root { color-scheme:dark; --bg:#081426; --line:#244466; --text:#e8f1ff; --muted:#9bb2ce; --accent:#65b8ff; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; padding:48px 20px; background:radial-gradient(ellipse at top,#17365a 0,var(--bg) 58%); color:var(--text); font:16px/1.6 system-ui,sans-serif; }
+    body { margin:0; min-height:100vh; padding:48px 20px; background:radial-gradient(ellipse at top,#17365a 0,var(--bg) 58%); color:var(--text); font:16px/1.7 "M PLUS Rounded 1c",sans-serif; }
     main { width:min(760px,100%); margin:auto; }
     header { margin-bottom:30px; }
-    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
-    h1 { margin:.25rem 0; font-size:clamp(2.2rem,7vw,3.7rem); line-height:1.08; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:28px; }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .languages { display:flex; gap:8px; }
+    .languages a { padding:6px 12px; border:1px solid #315477; border-radius:999px; color:var(--muted); text-decoration:none; font-size:.85rem; }
+    .languages a[aria-current="page"] { color:var(--text); border-color:var(--accent); background:#17385d; }
+    h1 { margin:.25rem 0; font-size:clamp(2.2rem,7vw,3.7rem); line-height:1.2; }
     .intro { color:var(--muted); max-width:58ch; }
     .items { display:grid; gap:14px; margin-top:28px; }
-    a.item { display:block; padding:20px 22px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg,#132b49,#0d1d33); color:inherit; text-decoration:none; transition:transform .15s,border-color .15s; }
+    a.item { display:block; padding:20px 22px; border:1px solid #244466; border-radius:16px; background:linear-gradient(145deg,#132b49,#0d1d33); color:inherit; text-decoration:none; transition:transform .15s,border-color .15s; }
     a.item:hover, a.item:focus-visible { transform:translateY(-2px); border-color:var(--accent); outline:none; }
     .item strong { display:block; font-size:1.12rem; }
     .item span { color:var(--muted); font-size:.93rem; }
@@ -24,18 +31,55 @@
 </head>
 <body>
   <main>
+    <nav class="topbar" aria-label="Language">
+      <div class="eyebrow">Amogacito Inc.</div>
+      <div class="languages">
+        <a href="?lang=en" data-lang="en">English</a>
+        <a href="?lang=ja" data-lang="ja">日本語</a>
+      </div>
+    </nav>
     <header>
-      <div class="eyebrow">Amogacito Inc. · Experiments & nonsense</div>
-      <h1>Dumb Jokes™</h1>
-      <p class="intro">A small collection of completely unnecessary projects, questionable buttons, and interactive nonsense. Browse at your own risk.</p>
+      <div class="eyebrow" data-i18n="eyebrow">Experiments & nonsense</div>
+      <h1 data-i18n="title">Dumb Jokes™</h1>
+      <p class="intro" data-i18n="intro">A small collection of completely unnecessary projects, questionable buttons, and interactive nonsense. Browse at your own risk.</p>
     </header>
     <section class="items" aria-label="Projects">
-      <a class="item" href="rickroller-interaction.html">
-        <strong>Rickroller Interaction</strong>
-        <span>Interact with Rickroller using buttons of highly questionable usefulness. Includes the legendary “Dump Rickroller” button.</span>
+      <a class="item" href="rickroller-interaction.html?lang=en" id="project-link">
+        <strong data-i18n="project">Rickroller Interaction</strong>
+        <span data-i18n="description">Interact with Rickroller using buttons of highly questionable usefulness. Includes the legendary “Dump Rickroller” button.</span>
       </a>
     </section>
-    <footer>Made for fun. No serious functionality is promised.</footer>
+    <footer data-i18n="footer">Made for fun. No serious functionality is promised.</footer>
   </main>
+  <script>
+    const translations = {
+      en: {
+        eyebrow:"Experiments & nonsense", title:"Dumb Jokes™",
+        intro:"A small collection of completely unnecessary projects, questionable buttons, and interactive nonsense. Browse at your own risk.",
+        project:"Rickroller Interaction",
+        description:"Interact with Rickroller using buttons of highly questionable usefulness. Includes the legendary “Dump Rickroller” button.",
+        footer:"Made for fun. No serious functionality is promised."
+      },
+      ja: {
+        eyebrow:"実験とナンセンス", title:"くだらないジョーク™",
+        intro:"まったく必要のないプロジェクト、怪しいボタン、そして謎のインタラクティブ機能を集めました。自己責任でご覧ください。",
+        project:"Rickroller ふれあいコーナー",
+        description:"使い道があるのか怪しいボタンでRickrollerと遊ぼう。伝説の「Rickrollerを振る」ボタンも搭載。",
+        footer:"楽しさ重視。まともな機能は保証しません。"
+      }
+    };
+    const params = new URLSearchParams(location.search);
+    const lang = params.get("lang") === "ja" ? "ja" : "en";
+    document.documentElement.lang = lang;
+    document.title = lang === "ja" ? "くだらないジョーク — Amogacito Inc." : "Dumb Jokes — Amogacito Inc.";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      el.textContent = translations[lang][el.dataset.i18n];
+    });
+    document.querySelectorAll("[data-lang]").forEach(el => {
+      if (el.dataset.lang === lang) el.setAttribute("aria-current","page");
+    });
+    document.getElementById("project-link").href = "rickroller-interaction.html?lang=" + lang;
+    document.querySelector("section.items").setAttribute("aria-label", lang === "ja" ? "プロジェクト" : "Projects");
+  </script>
 </body>
 </html>
