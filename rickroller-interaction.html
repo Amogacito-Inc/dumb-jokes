@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <title>Rickroller Interaction — Dumb Jokes</title>
+  <style>
+    :root { color-scheme:dark; --bg:#081426; --panel:#10233d; --line:#244466; --text:#e8f1ff; --muted:#9bb2ce; --accent:#65b8ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:36px 18px; background:radial-gradient(ellipse at top,#17365a 0,var(--bg) 60%); color:var(--text); font:16px/1.6 system-ui,sans-serif; }
+    main { width:min(820px,100%); margin:auto; }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:.25rem 0; font-size:clamp(2rem,7vw,3.4rem); line-height:1.12; }
+    .sub { color:var(--muted); }
+    .panel { margin-top:24px; padding:22px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,#132b49,#0d1d33); }
+    h2 { margin:0 0 14px; font-size:1.1rem; }
+    .buttons { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:11px; }
+    button { min-height:48px; padding:12px 14px; border:1px solid #35618d; border-radius:12px; background:#17385d; color:var(--text); font:600  .95rem system-ui,sans-serif; cursor:pointer; transition:background .15s,transform .15s,border-color .15s; }
+    button:hover { background:#205080; border-color:var(--accent); transform:translateY(-1px); }
+    button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    button.danger { background:#49263d; border-color:#874968; }
+    button.danger:hover { background:#66304e; border-color:#ff9bc3; }
+    #response { min-height:76px; margin-top:16px; padding:16px; border-radius:12px; background:#09182a; border:1px dashed #315477; color:#dcecff; }
+    #response small { display:block; margin-top:6px; color:var(--muted); }
+    footer { margin-top:28px; color:#7891af; font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="index.html">← Back to Dumb Jokes</a>
+    <header>
+      <p class="eyebrow">Dumb Jokes · Interactive nonsense</p>
+      <h1>Rickroller Interaction</h1>
+      <p class="sub">A totally legitimate control panel for interacting with Rickroller. Please do not expect sensible outcomes.</p>
+    </header>
+    <section class="panel">
+      <h2>Choose your questionable action</h2>
+      <div class="buttons">
+        <button data-message="Friend request sent. Rickroller has been notified.">Friend Rickroller</button>
+        <button class="danger" data-message="System error: He is not your boyfriend, does it make sense?">Dump Rickroller</button>
+        <button data-message="Romance service unavailable. Please try friendship instead.">Romance Rickroller</button>
+        <button data-message="Hug request accepted. Friendship mode: enabled.">Hug Rickroller</button>
+        <button data-message="Kaguya has started overthinking. This may take a while.">Confuse Kaguya</button>
+        <button data-message="Chika's advice: “Couple but friends way!” Somehow, that made things less clear.">Ask Chika for advice</button>
+        <button data-message="Dictionary update failed: the word “romance” could not be found.">Delete Romance from Dictionary</button>
+        <button data-message="Rickroller.exe is still running. Unfortunately.">Check Rickroller status</button>
+      </div>
+      <div id="response" role="status" aria-live="polite">Awaiting user input…<small>Pick a button. Any button. We cannot guarantee wisdom.</small></div>
+    </section>
+    <footer>Unofficial joke interface. All buttons are fictional interactions and do not contact anyone.</footer>
+  </main>
+  <script>
+    const response = document.getElementById('response');
+    document.querySelectorAll('button[data-message]').forEach((button) => {
+      button.addEventListener('click', () => {
+        response.replaceChildren(document.createTextNode(button.dataset.message));
+        const note = document.createElement('small');
+        note.textContent = 'Action completed locally. No actual Rickrollers were harmed.';
+        response.append(note);
+      });
+    });
+  </script>
+</body>
+</html>
