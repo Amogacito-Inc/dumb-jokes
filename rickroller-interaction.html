@@ -130,7 +130,7 @@
         friend:"Friend Rickroller", hangout:"Hangout with Rickroller", unfriend:"Unfriend Rickroller",
         date:"Date Rickroller", confess:"Confess to Rickroller", dump:"Dump Rickroller",
         adminAccess:"Admin Access", adminUnlocked:"ADMIN ACCESS GRANTED. Dating and dumping permissions have been unlocked. Please use your newfound power irresponsibly.",
-        dateAllowed:"Allowed (Admin Access)", dateUnlocked:"Admin credentials verified. Your date request with Rickroller has been approved.", dumpUnlocked:"Admin credentials verified. You have dumped Rickroller. He is confused.",
+        dateAllowed:"Dating (Admin Access)", dateUnlocked:"Are you sure you want to establish a romantic relationship with Rickroller?", dumpUnlocked:"Are you sure you want to break up with Rickroller?",
         notFriends:"Not friends", friends:"Friends", denied:"Denied (Rickroller-side)",
         noFriend:"Error: You are not friends with Rickroller",
         alreadyFriends:"You are already friends with Rickroller.",
@@ -154,7 +154,7 @@
         friend:"Rickrollerと友達になる", hangout:"Rickrollerと遊ぶ", unfriend:"Rickrollerと友達をやめる",
         date:"Rickrollerとデートする", confess:"Rickrollerに告白する", dump:"Rickrollerを振る",
         adminAccess:"管理者アクセス", adminUnlocked:"管理者アクセスが許可されました。デートと別れる機能が解放されました。どうか新しい権限を無責任に使ってください。",
-        dateAllowed:"許可済み（管理者アクセス）", dateUnlocked:"管理者権限を確認。Rickrollerとのデート申請が承認されました。", dumpUnlocked:"管理者権限を確認。Rickrollerとの関係を終了しました。彼は困惑しています。",
+        dateAllowed:"交際中（管理者アクセス）", dateUnlocked:"Rickrollerと恋愛関係を始めてもよろしいですか？", dumpUnlocked:"Rickrollerと別れてもよろしいですか？",
         notFriends:"友達ではありません", friends:"友達", denied:"Rickroller側が拒否",
         noFriend:"エラー：Rickrollerとは友達ではありません",
         alreadyFriends:"すでにRickrollerと友達です。",
@@ -205,6 +205,8 @@
     const dateButton = document.querySelector('[data-action="date"]');
     const dumpButton = document.querySelector('[data-action="dump"]');
     let adminUnlocked = false;
+    let isDating = false;
+    let pendingConfirmation = null;
     let isFriend = false;
     let hangoutCount = 0;
     let confessionCount = 0;
@@ -237,7 +239,7 @@
     function updateStats() {
       friendStat.textContent = isFriend ? t.friends : t.notFriends;
       hangoutStat.textContent = String(hangoutCount);
-      dateStat.textContent = adminUnlocked ? t.dateAllowed : t.denied;
+      dateStat.textContent = isDating ? t.dateAllowed : (adminUnlocked ? (lang === "ja" ? "許可済み（管理者アクセス）" : "Allowed (Admin Access)") : t.denied);
       confessionStat.textContent = String(confessionCount);
     }
 
@@ -262,29 +264,56 @@
           return showMessage(t.hangoutDone, "success");
         case "unfriend":
           if (!isFriend) return showMessage(t.noFriend, "neutral");
-          modal.hidden = false;
-          document.getElementById("cancel-unfriend").focus();
+          openConfirmation("unfriend");
           return;
         case "date":
-          return adminUnlocked ? showMessage(t.dateUnlocked, "success") : showMessage(t.dateDenied, "error");
+          if (!adminUnlocked) return showMessage(t.dateDenied, "error");
+          if (isDating) return showMessage(lang === "ja" ? "すでにRickrollerと交際中です。" : "You are already in a romantic relationship with Rickroller.", "neutral");
+          return openConfirmation("date");
         case "confess":
           confessionCount += 1;
           updateStats();
           return showMessage(t.confessDone, "warning");
         case "dump":
-          return adminUnlocked ? showMessage(t.dumpUnlocked, "warning") : showMessage(t.dumpError, "error");
+          if (!adminUnlocked) return showMessage(t.dumpError, "error");
+          if (!isDating) return showMessage(t.dumpError, "error");
+          return openConfirmation("dump");
       }
+    }
+
+    function openConfirmation(action) {
+      pendingConfirmation = action;
+      const title = document.getElementById("modal-title");
+      const message = document.getElementById("modal-message");
+      const confirmButton = document.getElementById("confirm-unfriend");
+      title.textContent = action === "unfriend" ? t.modalTitle : (lang === "ja" ? "確認" : "Confirm");
+      message.textContent = action === "date" ? t.dateUnlocked : action === "dump" ? t.dumpUnlocked : t.unfriendWarning;
+      confirmButton.textContent = action === "date" ? (lang === "ja" ? "交際する" : "Establish relationship") : action === "dump" ? (lang === "ja" ? "別れる" : "Break up") : t.confirm;
+      modal.hidden = false;
+      document.getElementById("cancel-unfriend").focus();
     }
 
     document.getElementById("cancel-unfriend").addEventListener("click", () => {
       modal.hidden = true;
-      showMessage(t.unfriendWarning, "warning");
+      pendingConfirmation = null;
     });
     document.getElementById("confirm-unfriend").addEventListener("click", () => {
-      isFriend = false;
+      const action = pendingConfirmation;
+      pendingConfirmation = null;
       modal.hidden = true;
-      updateStats();
-      showMessage(t.unfriendDone, "warning");
+      if (action === "date") {
+        isDating = true;
+        updateStats();
+        showMessage(lang === "ja" ? "Rickrollerとの恋愛関係が成立しました。" : "A romantic relationship with Rickroller has been established.", "success");
+      } else if (action === "dump") {
+        isDating = false;
+        updateStats();
+        showMessage(lang === "ja" ? "Rickrollerと別れました。彼は困惑しています。" : "You have broken up with Rickroller. He is confused.", "warning");
+      } else if (action === "unfriend") {
+        isFriend = false;
+        updateStats();
+        showMessage(t.unfriendDone, "warning");
+      }
     });
     document.getElementById("close-message").addEventListener("click", closeMessage);
     messageModal.addEventListener("click", event => {
