@@ -134,7 +134,6 @@
         dateDenied:"No permission at Rickroller-side. Your request was rejected.",
         confessDone:"Confession received. Rickroller has no romantic response; friendship remains the default.",
         dumpError:"Error: Cannot dump Rickroller: he is not your boyfriend",
-        note:"Action completed locally and satirically",
         waiting:"Awaiting user input…", hint:"Pick a button. Any button. We cannot guarantee wisdom.",
         modalTitle:"Warning", cancel:"Cancel", confirm:"Unfriend", notice:"Notice", close:"Close",
         footer:"Unofficial joke interface. All buttons are fictional interactions and do not contact anyone. Action completed locally and satirically."
@@ -157,7 +156,6 @@
         dateDenied:"Rickroller側から許可されていません。デート申請は拒否されました。",
         confessDone:"告白を受け取りました。Rickrollerから恋愛的な返答はありません。友情が基本です。",
         dumpError:"エラー：Rickrollerを振ることはできません。彼氏ではありません。",
-        note:"ローカルで、そして風刺的に処理されました",
         waiting:"入力待ち…", hint:"好きなボタンを押してください。賢明な結果になる保証はありません。",
         modalTitle:"警告", cancel:"キャンセル", confirm:"友達をやめる", notice:"お知らせ", close:"閉じる",
         footer:"非公式のおふざけ画面です。ボタンは架空のアクションで、誰かに連絡することはありません。ローカルで、そして風刺的に処理されました。"
@@ -214,7 +212,7 @@
 
     function showMessage(message, theme = "neutral") {
       messageBox.className = "modal " + theme;
-      messageText.textContent = message + "\\n\\n" + t.note;
+      messageText.textContent = message;
       messageModal.hidden = false;
       document.getElementById("close-message").focus();
     }
