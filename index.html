@@ -48,6 +48,10 @@
         <strong data-i18n="project">Rickroller Interaction</strong>
         <span data-i18n="description">Interact with Rickroller using buttons of highly questionable usefulness. Includes the legendary “Dump Rickroller” button.</span>
       </a>
+      <a class="item" href="kaguya-interaction.html?lang=en" id="kaguya-link">
+        <strong data-i18n="kaguyaProject">Kaguya Interaction</strong>
+        <span data-i18n="kaguyaDescription">Interact with Kaguya Shinomiya. Every button is an invitation to overthink something.</span>
+      </a>
     </section>
     <footer data-i18n="footer">Made for fun. No serious functionality is promised.</footer>
   </main>
@@ -58,6 +62,8 @@
         intro:"A small collection of completely unnecessary projects, questionable buttons, and interactive nonsense. Browse at your own risk.",
         project:"Rickroller Interaction",
         description:"Interact with Rickroller using buttons of highly questionable usefulness. Includes the legendary “Dump Rickroller” button.",
+        kaguyaProject:"Kaguya Interaction",
+        kaguyaDescription:"Interact with Kaguya Shinomiya. Every button is an invitation to overthink something.",
         footer:"Made for fun. No serious functionality is promised."
       },
       ja: {
@@ -65,6 +71,8 @@
         intro:"まったく必要のないプロジェクト、怪しいボタン、そして謎のインタラクティブ機能を集めました。自己責任でご覧ください。",
         project:"Rickroller ふれあいコーナー",
         description:"使い道があるのか怪しいボタンでRickrollerと遊ぼう。伝説の「Rickrollerを振る」ボタンも搭載。",
+        kaguyaProject:"かぐや ふれあいコーナー",
+        kaguyaDescription:"四宮かぐやと交流しよう。どのボタンを押しても、何かを深読みするきっかけになります。",
         footer:"楽しさ重視。まともな機能は保証しません。"
       }
     };
@@ -79,6 +87,7 @@
       if (el.dataset.lang === lang) el.setAttribute("aria-current","page");
     });
     document.getElementById("project-link").href = "rickroller-interaction.html?lang=" + lang;
+    document.getElementById("kaguya-link").href = "kaguya-interaction.html?lang=" + lang;
     document.querySelector("section.items").setAttribute("aria-label", lang === "ja" ? "プロジェクト" : "Projects");
   </script>
 </body>
