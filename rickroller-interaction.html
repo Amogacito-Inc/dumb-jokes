@@ -34,17 +34,20 @@
     button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     button.danger { background:#49263d; border-color:#874968; }
     button.danger:hover { background:#66304e; border-color:#ff9bc3; }
-    #response { min-height:76px; margin-top:16px; padding:16px; border-radius:12px; background:#09182a; border:1px solid #315477; color:#dcecff; }
-    #response small { display:block; margin-top:6px; color:var(--muted); }
-    #response.neutral { background:#10233a; border-color:#52708e; }
-    #response.warning { background:#352b17; border-color:#a78336; color:#ffe7a8; }
-    #response.error { background:#351b29; border-color:#a64d6b; color:#ffd5df; }
-    #response.success { background:#123126; border-color:#397e61; color:#c8ffe3; }
-    .modal-backdrop { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:#020812cc; }
+    .modal-backdrop { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:#020812cc; backdrop-filter:blur(5px); }
     .modal-backdrop[hidden] { display:none; }
-    .modal { width:min(430px,100%); padding:22px; border:1px solid #a78336; border-radius:16px; background:#172238; box-shadow:0 20px 70px #0009; }
-    .modal h2 { color:#ffe7a8; }
-    .modal p { color:#e7dfc8; }
+    .modal { width:min(430px,100%); padding:22px; border:1px solid #52708e; border-radius:16px; background:linear-gradient(145deg,#172b47,#0c192c); box-shadow:0 20px 70px #0009; }
+    .modal h2 { color:var(--accent); }
+    .modal p { color:#e7efff; white-space:pre-wrap; }
+    .message-modal { z-index:10; }
+    .message-modal .modal { border-color:#52708e; }
+    .message-modal .modal.neutral { border-color:#52708e; }
+    .message-modal .modal.warning { border-color:#a78336; background:linear-gradient(145deg,#352b17,#172238); }
+    .message-modal .modal.warning h2 { color:#ffe7a8; }
+    .message-modal .modal.error { border-color:#a64d6b; background:linear-gradient(145deg,#351b29,#172238); }
+    .message-modal .modal.error h2 { color:#ffd5df; }
+    .message-modal .modal.success { border-color:#397e61; background:linear-gradient(145deg,#123126,#172238); }
+    .message-modal .modal.success h2 { color:#c8ffe3; }
     .modal-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:18px; }
     .modal-actions button { min-height:42px; }
     .modal-actions .cancel { background:#26364b; border-color:#52657e; }
@@ -88,10 +91,17 @@
         <button data-action="confess">Confess to Rickroller</button>
         <button data-action="dump" class="danger">Dump Rickroller</button>
       </div>
-      <div id="response" class="neutral" role="status" aria-live="polite">Awaiting user input…<small>Pick a button. Any button. We cannot guarantee wisdom.</small></div>
     </section>
     <footer data-i18n="footer">Unofficial joke interface. All buttons are fictional interactions and do not contact anyone. Action completed locally and satirically.</footer>
   </main>
+
+  <div class="modal-backdrop message-modal" id="message-modal" hidden>
+    <section class="modal neutral" id="message-box" role="dialog" aria-modal="true" aria-labelledby="message-title" aria-describedby="message-text">
+      <h2 id="message-title">Notice</h2>
+      <p id="message-text"></p>
+      <div class="modal-actions"><button class="cancel" id="close-message" type="button">Close</button></div>
+    </section>
+  </div>
 
   <div class="modal-backdrop" id="confirm-modal" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message">
@@ -126,7 +136,7 @@
         dumpError:"Error: Cannot dump Rickroller: he is not your boyfriend",
         note:"Action completed locally and satirically",
         waiting:"Awaiting user input…", hint:"Pick a button. Any button. We cannot guarantee wisdom.",
-        modalTitle:"Warning", cancel:"Cancel", confirm:"Unfriend",
+        modalTitle:"Warning", cancel:"Cancel", confirm:"Unfriend", notice:"Notice", close:"Close",
         footer:"Unofficial joke interface. All buttons are fictional interactions and do not contact anyone. Action completed locally and satirically."
       },
       ja: {
@@ -149,7 +159,7 @@
         dumpError:"エラー：Rickrollerを振ることはできません。彼氏ではありません。",
         note:"ローカルで、そして風刺的に処理されました",
         waiting:"入力待ち…", hint:"好きなボタンを押してください。賢明な結果になる保証はありません。",
-        modalTitle:"警告", cancel:"キャンセル", confirm:"友達をやめる",
+        modalTitle:"警告", cancel:"キャンセル", confirm:"友達をやめる", notice:"お知らせ", close:"閉じる",
         footer:"非公式のおふざけ画面です。ボタンは架空のアクションで、誰かに連絡することはありません。ローカルで、そして風刺的に処理されました。"
       }
     };
@@ -175,7 +185,10 @@
     document.querySelector('[data-i18n="prompt"]').textContent = t.prompt || (lang === "ja" ? "アクションを選んでください" : "Choose your questionable action");
     document.querySelector("footer").textContent = t.footer;
 
-    const response = document.getElementById("response");
+    const messageModal = document.getElementById("message-modal");
+    const messageBox = document.getElementById("message-box");
+    const messageTitle = document.getElementById("message-title");
+    const messageText = document.getElementById("message-text");
     const modal = document.getElementById("confirm-modal");
     const friendStat = document.getElementById("stat-friend");
     const hangoutStat = document.getElementById("stat-hangouts");
@@ -193,16 +206,21 @@
     });
 
     document.getElementById("modal-title").textContent = t.modalTitle;
+    document.getElementById("message-title").textContent = t.notice;
+    document.getElementById("close-message").textContent = t.close;
     document.getElementById("modal-message").textContent = t.unfriendWarning;
     document.getElementById("cancel-unfriend").textContent = t.cancel;
     document.getElementById("confirm-unfriend").textContent = t.confirm;
 
     function showMessage(message, theme = "neutral") {
-      response.className = theme;
-      response.replaceChildren(document.createTextNode(message));
-      const note = document.createElement("small");
-      note.textContent = t.note;
-      response.append(note);
+      messageBox.className = "modal " + theme;
+      messageText.textContent = message + "\\n\\n" + t.note;
+      messageModal.hidden = false;
+      document.getElementById("close-message").focus();
+    }
+
+    function closeMessage() {
+      messageModal.hidden = true;
     }
 
     function updateStats() {
@@ -250,17 +268,18 @@
       updateStats();
       showMessage(t.unfriendDone, "warning");
     });
+    document.getElementById("close-message").addEventListener("click", closeMessage);
+    messageModal.addEventListener("click", event => {
+      if (event.target === messageModal) closeMessage();
+    });
     modal.addEventListener("click", event => {
       if (event.target === modal) modal.hidden = true;
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !modal.hidden) modal.hidden = true;
+      if (event.key === "Escape" && !messageModal.hidden) closeMessage();
+      else if (event.key === "Escape" && !modal.hidden) modal.hidden = true;
     });
 
-    response.replaceChildren(document.createTextNode(t.waiting));
-    const hint = document.createElement("small");
-    hint.textContent = t.hint;
-    response.append(hint);
     updateStats();
   </script>
 </body>
