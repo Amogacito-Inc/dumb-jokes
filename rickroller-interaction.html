@@ -5,19 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#081426">
   <title>Rickroller Interaction — Dumb Jokes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { color-scheme:dark; --bg:#081426; --panel:#10233d; --line:#244466; --text:#e8f1ff; --muted:#9bb2ce; --accent:#65b8ff; }
+    :root { color-scheme:dark; --bg:#081426; --line:#244466; --text:#e8f1ff; --muted:#9bb2ce; --accent:#65b8ff; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; padding:36px 18px; background:radial-gradient(ellipse at top,#17365a 0,var(--bg) 60%); color:var(--text); font:16px/1.6 system-ui,sans-serif; }
+    body { margin:0; min-height:100vh; padding:36px 18px; background:radial-gradient(ellipse at top,#17365a 0,var(--bg) 60%); color:var(--text); font:16px/1.7 "M PLUS Rounded 1c",sans-serif; }
     main { width:min(820px,100%); margin:auto; }
     a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
-    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
-    h1 { margin:.25rem 0; font-size:clamp(2rem,7vw,3.4rem); line-height:1.12; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 24px; }
+    .back { font-size:.92rem; }
+    .languages { display:flex; gap:8px; }
+    .languages a { padding:6px 12px; border:1px solid #315477; border-radius:999px; color:var(--muted); font-size:.85rem; }
+    .languages a[aria-current="page"] { color:var(--text); border-color:var(--accent); background:#17385d; text-decoration:none; }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:.25rem 0; font-size:clamp(2rem,7vw,3.4rem); line-height:1.2; }
     .sub { color:var(--muted); }
     .panel { margin-top:24px; padding:22px; border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,#132b49,#0d1d33); }
     h2 { margin:0 0 14px; font-size:1.1rem; }
     .buttons { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:11px; }
-    button { min-height:48px; padding:12px 14px; border:1px solid #35618d; border-radius:12px; background:#17385d; color:var(--text); font:600  .95rem system-ui,sans-serif; cursor:pointer; transition:background .15s,transform .15s,border-color .15s; }
+    button { min-height:50px; padding:12px 14px; border:1px solid #35618d; border-radius:12px; background:#17385d; color:var(--text); font:700 .95rem "M PLUS Rounded 1c",sans-serif; cursor:pointer; transition:background .15s,transform .15s,border-color .15s; }
     button:hover { background:#205080; border-color:var(--accent); transform:translateY(-1px); }
     button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     button.danger { background:#49263d; border-color:#874968; }
@@ -29,38 +37,105 @@
 </head>
 <body>
   <main>
-    <a href="index.html">← Back to Dumb Jokes</a>
+    <nav class="topbar" aria-label="Navigation">
+      <a class="back" id="back-link" href="index.html?lang=en">← Back to Dumb Jokes</a>
+      <div class="languages" aria-label="Language">
+        <a href="?lang=en" data-lang="en">English</a>
+        <a href="?lang=ja" data-lang="ja">日本語</a>
+      </div>
+    </nav>
     <header>
-      <p class="eyebrow">Dumb Jokes · Interactive nonsense</p>
-      <h1>Rickroller Interaction</h1>
-      <p class="sub">A totally legitimate control panel for interacting with Rickroller. Please do not expect sensible outcomes.</p>
+      <p class="eyebrow" data-i18n="eyebrow">Dumb Jokes · Interactive nonsense</p>
+      <h1 data-i18n="title">Rickroller Interaction</h1>
+      <p class="sub" data-i18n="subtitle">A totally legitimate control panel for interacting with Rickroller. Please do not expect sensible outcomes.</p>
     </header>
     <section class="panel">
-      <h2>Choose your questionable action</h2>
+      <h2 data-i18n="prompt">Choose your questionable action</h2>
       <div class="buttons">
-        <button data-message="Friend request sent. Rickroller has been notified.">Friend Rickroller</button>
-        <button class="danger" data-message="System error: He is not your boyfriend, does it make sense?">Dump Rickroller</button>
-        <button data-message="Romance service unavailable. Please try friendship instead.">Romance Rickroller</button>
-        <button data-message="Hug request accepted. Friendship mode: enabled.">Hug Rickroller</button>
-        <button data-message="Kaguya has started overthinking. This may take a while.">Confuse Kaguya</button>
-        <button data-message="Chika's advice: “Couple but friends way!” Somehow, that made things less clear.">Ask Chika for advice</button>
-        <button data-message="Dictionary update failed: the word “romance” could not be found.">Delete Romance from Dictionary</button>
-        <button data-message="Rickroller.exe is still running. Unfortunately.">Check Rickroller status</button>
+        <button data-action="friend">Friend Rickroller</button>
+        <button class="danger" data-action="dump">Dump Rickroller</button>
+        <button data-action="romance">Romance Rickroller</button>
+        <button data-action="hug">Hug Rickroller</button>
+        <button data-action="kaguya">Confuse Kaguya</button>
+        <button data-action="chika">Ask Chika for advice</button>
+        <button data-action="dictionary">Delete Romance from Dictionary</button>
+        <button data-action="status">Check Rickroller status</button>
       </div>
       <div id="response" role="status" aria-live="polite">Awaiting user input…<small>Pick a button. Any button. We cannot guarantee wisdom.</small></div>
     </section>
-    <footer>Unofficial joke interface. All buttons are fictional interactions and do not contact anyone.</footer>
+    <footer data-i18n="footer">Unofficial joke interface. All buttons are fictional interactions and do not contact anyone.</footer>
   </main>
   <script>
-    const response = document.getElementById('response');
-    document.querySelectorAll('button[data-message]').forEach((button) => {
-      button.addEventListener('click', () => {
-        response.replaceChildren(document.createTextNode(button.dataset.message));
-        const note = document.createElement('small');
-        note.textContent = 'Action completed locally. No actual Rickrollers were harmed.';
+    const copy = {
+      en: {
+        eyebrow:"Dumb Jokes · Interactive nonsense", title:"Rickroller Interaction",
+        subtitle:"A totally legitimate control panel for interacting with Rickroller. Please do not expect sensible outcomes.",
+        prompt:"Choose your questionable action", back:"← Back to Dumb Jokes",
+        footer:"Unofficial joke interface. All buttons are fictional interactions and do not contact anyone.",
+        labels:{friend:"Friend Rickroller",dump:"Dump Rickroller",romance:"Romance Rickroller",hug:"Hug Rickroller",kaguya:"Confuse Kaguya",chika:"Ask Chika for advice",dictionary:"Delete Romance from Dictionary",status:"Check Rickroller status"},
+        messages:{
+          friend:"Friend request sent. Rickroller has been notified.",
+          dump:"System error: He is not your boyfriend, does it make sense?",
+          romance:"Romance service unavailable. Please try friendship instead.",
+          hug:"Hug request accepted. Friendship mode: enabled.",
+          kaguya:"Kaguya has started overthinking. This may take a while.",
+          chika:"Chika's advice: “Couple but friends way!” Somehow, that made things less clear.",
+          dictionary:"Dictionary update failed: the word “romance” could not be found.",
+          status:"Rickroller.exe is still running. Unfortunately."
+        },
+        note:"Action completed locally. No actual Rickrollers were harmed.",
+        waiting:"Awaiting user input…", hint:"Pick a button. Any button. We cannot guarantee wisdom."
+      },
+      ja: {
+        eyebrow:"くだらないジョーク · インタラクティブなナンセンス", title:"Rickroller ふれあいコーナー",
+        subtitle:"Rickrollerと交流するための、まじめそうでまったくまじめではない操作パネルです。まともな結果は期待しないでください。",
+        prompt:"実行する謎のアクションを選んでください", back:"← ジョーク一覧に戻る",
+        footer:"非公式のおふざけ画面です。ボタンは架空のアクションで、誰かに連絡することはありません。",
+        labels:{friend:"Rickrollerと友達になる",dump:"Rickrollerを振る",romance:"Rickrollerと恋愛する",hug:"Rickrollerをハグする",kaguya:"かぐやを混乱させる",chika:"千花に恋愛相談する",dictionary:"辞書から「恋愛」を削除",status:"Rickrollerの状態を確認"},
+        messages:{
+          friend:"友達申請を送信しました。Rickrollerに通知済みです。",
+          dump:"システムエラー：彼氏じゃないんだけど、それって意味ある？",
+          romance:"恋愛機能は利用できません。代わりに友情をお試しください。",
+          hug:"ハグを受け付けました。友情モード：有効。",
+          kaguya:"かぐやが考えすぎモードに入りました。しばらくお待ちください。",
+          chika:"千花のアドバイス：「カップルだけど友達の感じ！」……余計に分からなくなりました。",
+          dictionary:"辞書の更新に失敗しました。「恋愛」という単語が見つかりません。",
+          status:"Rickroller.exe はまだ実行中です。残念ながら。"
+        },
+        note:"ローカルで処理しました。実際のRickrollerに被害はありません。",
+        waiting:"入力待ち…", hint:"好きなボタンを押してください。賢明な結果になる保証はありません。"
+      }
+    };
+    const params = new URLSearchParams(location.search);
+    const lang = params.get("lang") === "ja" ? "ja" : "en";
+    const t = copy[lang];
+    document.documentElement.lang = lang;
+    document.title = lang === "ja" ? "Rickroller ふれあいコーナー — くだらないジョーク" : "Rickroller Interaction — Dumb Jokes";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      el.textContent = t[key];
+    });
+    document.querySelectorAll("[data-action]").forEach(button => {
+      const key = button.dataset.action;
+      button.textContent = t.labels[key];
+      button.addEventListener("click", () => {
+        const response = document.getElementById("response");
+        response.replaceChildren(document.createTextNode(t.messages[key]));
+        const note = document.createElement("small");
+        note.textContent = t.note;
         response.append(note);
       });
     });
+    document.querySelectorAll("[data-lang]").forEach(link => {
+      if (link.dataset.lang === lang) link.setAttribute("aria-current","page");
+    });
+    document.getElementById("back-link").href = "index.html?lang=" + lang;
+    document.getElementById("back-link").textContent = t.back;
+    const response = document.getElementById("response");
+    response.replaceChildren(document.createTextNode(t.waiting));
+    const hint = document.createElement("small");
+    hint.textContent = t.hint;
+    response.append(hint);
   </script>
 </body>
 </html>
