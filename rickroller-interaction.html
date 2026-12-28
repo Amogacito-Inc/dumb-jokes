@@ -91,9 +91,9 @@
         <button data-action="friend">Friend Rickroller</button>
         <button data-action="hangout">Hangout with Rickroller</button>
         <button data-action="unfriend">Unfriend Rickroller</button>
-        <button data-action="date" class="danger" disabled>Date Rickroller</button>
+        <button data-action="date" class="danger">Date Rickroller</button>
         <button data-action="confess">Confess to Rickroller</button>
-        <button data-action="dump" class="danger" disabled>Dump Rickroller</button>
+        <button data-action="dump" class="danger">Dump Rickroller</button>
       </div>
     </section>
     <footer data-i18n="footer">Unofficial joke interface. All buttons are fictional interactions and do not contact anyone. Action completed locally and satirically.</footer>
@@ -130,7 +130,7 @@
         friend:"Friend Rickroller", hangout:"Hangout with Rickroller", unfriend:"Unfriend Rickroller",
         date:"Date Rickroller", confess:"Confess to Rickroller", dump:"Dump Rickroller",
         adminAccess:"Admin Access", adminUnlocked:"ADMIN ACCESS GRANTED. Dating and dumping permissions have been unlocked. Please use your newfound power irresponsibly.",
-        dateAllowed:"Allowed (Admin Access)", dateUnlocked:"Admin credentials verified. Your date request with Rickroller has been approved.", dumpUnlocked:"Admin credentials verified. You have dumped Rickroller. He is confused."
+        dateAllowed:"Allowed (Admin Access)", dateUnlocked:"Admin credentials verified. Your date request with Rickroller has been approved.", dumpUnlocked:"Admin credentials verified. You have dumped Rickroller. He is confused.",
         notFriends:"Not friends", friends:"Friends", denied:"Denied (Rickroller-side)",
         noFriend:"Error: You are not friends with Rickroller",
         alreadyFriends:"You are already friends with Rickroller.",
@@ -244,8 +244,6 @@
     document.getElementById("admin-access").addEventListener("click", () => {
       if (adminUnlocked) return showMessage(lang === "ja" ? "管理者アクセスはすでに有効です。これ以上の権限はありません。" : "Admin access is already enabled. There are no higher permissions.", "neutral");
       adminUnlocked = true;
-      dateButton.disabled = false;
-      dumpButton.disabled = false;
       updateStats();
       showMessage(t.adminUnlocked, "success");
     });
