@@ -34,6 +34,10 @@
     button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     button.danger { background:#49263d; border-color:#874968; }
     button.danger:hover { background:#66304e; border-color:#ff9bc3; }
+    button:disabled { opacity:.42; cursor:not-allowed; filter:grayscale(.45); transform:none; }
+    button:disabled:hover { background:#17385d; border-color:#35618d; transform:none; }
+    .admin-access { position:fixed; left:18px; bottom:18px; z-index:4; min-height:44px; padding:10px 15px; border-color:#8b79c9; background:#302858; box-shadow:0 8px 28px #0007; }
+    .admin-access:hover { background:#493b78; border-color:#c3b4ff; }
     .modal-backdrop { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:#020812cc; backdrop-filter:blur(5px); }
     .modal-backdrop[hidden] { display:none; }
     .modal { width:min(430px,100%); padding:22px; border:1px solid #52708e; border-radius:16px; background:linear-gradient(145deg,#172b47,#0c192c); box-shadow:0 20px 70px #0009; }
@@ -87,13 +91,15 @@
         <button data-action="friend">Friend Rickroller</button>
         <button data-action="hangout">Hangout with Rickroller</button>
         <button data-action="unfriend">Unfriend Rickroller</button>
-        <button data-action="date" class="danger">Date Rickroller</button>
+        <button data-action="date" class="danger" disabled>Date Rickroller</button>
         <button data-action="confess">Confess to Rickroller</button>
-        <button data-action="dump" class="danger">Dump Rickroller</button>
+        <button data-action="dump" class="danger" disabled>Dump Rickroller</button>
       </div>
     </section>
     <footer data-i18n="footer">Unofficial joke interface. All buttons are fictional interactions and do not contact anyone. Action completed locally and satirically.</footer>
   </main>
+
+  <button class="admin-access" id="admin-access" type="button" data-i18n="adminAccess">Admin Access</button>
 
   <div class="modal-backdrop message-modal" id="message-modal" hidden>
     <section class="modal neutral" id="message-box" role="dialog" aria-modal="true" aria-labelledby="message-title" aria-describedby="message-text">
@@ -123,6 +129,7 @@
         hangouts:"Hangouts", datePermission:"Date permission", confessions:"Confessions",
         friend:"Friend Rickroller", hangout:"Hangout with Rickroller", unfriend:"Unfriend Rickroller",
         date:"Date Rickroller", confess:"Confess to Rickroller", dump:"Dump Rickroller",
+        adminAccess:"Admin Access", adminUnlocked:"ADMIN ACCESS GRANTED. Dating and dumping permissions have been unlocked. Please use your newfound power irresponsibly.",
         notFriends:"Not friends", friends:"Friends", denied:"Denied (Rickroller-side)",
         noFriend:"Error: You are not friends with Rickroller",
         alreadyFriends:"You are already friends with Rickroller.",
@@ -145,6 +152,7 @@
         hangouts:"遊んだ回数", datePermission:"デート許可", confessions:"告白回数",
         friend:"Rickrollerと友達になる", hangout:"Rickrollerと遊ぶ", unfriend:"Rickrollerと友達をやめる",
         date:"Rickrollerとデートする", confess:"Rickrollerに告白する", dump:"Rickrollerを振る",
+        adminAccess:"管理者アクセス", adminUnlocked:"管理者アクセスが許可されました。デートと別れる機能が解放されました。どうか新しい権限を無責任に使ってください。
         notFriends:"友達ではありません", friends:"友達", denied:"Rickroller側が拒否",
         noFriend:"エラー：Rickrollerとは友達ではありません",
         alreadyFriends:"すでにRickrollerと友達です。",
@@ -192,6 +200,9 @@
     const hangoutStat = document.getElementById("stat-hangouts");
     const dateStat = document.getElementById("stat-date");
     const confessionStat = document.getElementById("stat-confessions");
+    const dateButton = document.querySelector('[data-action="date"]');
+    const dumpButton = document.querySelector('[data-action="dump"]');
+    let adminUnlocked = false;
     let isFriend = false;
     let hangoutCount = 0;
     let confessionCount = 0;
@@ -227,6 +238,14 @@
       dateStat.textContent = t.denied;
       confessionStat.textContent = String(confessionCount);
     }
+
+    document.getElementById("admin-access").addEventListener("click", () => {
+      if (adminUnlocked) return showMessage(lang === "ja" ? "管理者アクセスはすでに有効です。これ以上の権限はありません。" : "Admin access is already enabled. There are no higher permissions.", "neutral");
+      adminUnlocked = true;
+      dateButton.disabled = false;
+      dumpButton.disabled = false;
+      showMessage(t.adminUnlocked, "success");
+    });
 
     function handleAction(action) {
       switch (action) {
