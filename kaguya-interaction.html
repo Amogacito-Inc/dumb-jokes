@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <title>Kaguya Interaction — Dumb Jokes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:dark; --bg:#081426; --line:#244466; --text:#e8f1ff; --muted:#9bb2ce; --accent:#d9a8ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:36px 18px; background:radial-gradient(ellipse at top,#352653 0,#111329 42%,var(--bg) 78%); color:var(--text); font:16px/1.7 "M PLUS Rounded 1c",sans-serif; }
+    main { width:min(820px,100%); margin:auto; }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 24px; }
+    .back { font-size:.92rem; }
+    .languages { display:flex; gap:8px; }
+    .languages a { padding:6px 12px; border:1px solid #665080; border-radius:999px; color:var(--muted); font-size:.85rem; }
+    .languages a[aria-current="page"] { color:var(--text); border-color:var(--accent); background:#38264f; text-decoration:none; }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:.25rem 0; font-size:clamp(2rem,7vw,3.4rem); line-height:1.2; }
+    .sub { color:var(--muted); }
+    .panel { margin-top:24px; padding:22px; border:1px solid #49365f; border-radius:18px; background:linear-gradient(145deg,#28213f,#111b31); }
+    h2 { margin:0 0 14px; font-size:1.1rem; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:11px; }
+    .stat { padding:13px 15px; border:1px solid #49365f; border-radius:12px; background:#15172d; }
+    .stat-label { display:block; color:var(--muted); font-size:.82rem; }
+    .stat-value { display:block; margin-top:3px; font-weight:800; font-size:1.05rem; overflow-wrap:anywhere; }
+    .buttons { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:11px; }
+    button { min-height:50px; padding:12px 14px; border:1px solid #75589a; border-radius:12px; background:#38264f; color:var(--text); font:700 .95rem "M PLUS Rounded 1c",sans-serif; cursor:pointer; transition:background .15s,transform .15s,border-color .15s; }
+    button:hover { background:#51376f; border-color:var(--accent); transform:translateY(-1px); }
+    button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    button.danger { background:#49263d; border-color:#874968; }
+    button.danger:hover { background:#66304e; border-color:#ff9bc3; }
+    .modal-backdrop { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:#020812cc; backdrop-filter:blur(5px); }
+    .modal-backdrop[hidden] { display:none; }
+    .modal { width:min(430px,100%); padding:22px; border:1px solid #75589a; border-radius:16px; background:linear-gradient(145deg,#302442,#121a30); box-shadow:0 20px 70px #0009; }
+    .modal h2 { color:var(--accent); }
+    .modal p { color:#eee5ff; white-space:pre-wrap; }
+    .message-modal { z-index:10; }
+    .message-modal .modal.neutral { border-color:#75589a; }
+    .message-modal .modal.warning { border-color:#a78336; background:linear-gradient(145deg,#352b17,#172238); }
+    .message-modal .modal.warning h2 { color:#ffe7a8; }
+    .message-modal .modal.error { border-color:#a64d6b; background:linear-gradient(145deg,#351b29,#172238); }
+    .message-modal .modal.error h2 { color:#ffd5df; }
+    .message-modal .modal.success { border-color:#397e61; background:linear-gradient(145deg,#123126,#172238); }
+    .message-modal .modal.success h2 { color:#c8ffe3; }
+    .modal-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .modal-actions button { min-height:42px; }
+    .modal-actions .cancel { background:#26364b; border-color:#52657e; }
+    footer { margin-top:28px; color:#9b8eaf; font-size:.85rem; }
+    @media (max-width:480px) { .topbar { align-items:flex-start; } .panel { padding:17px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="topbar" aria-label="Navigation">
+      <a class="back" id="back-link" href="index.html?lang=en">← Back to Dumb Jokes</a>
+      <div class="languages" aria-label="Language">
+        <a href="?lang=en" data-lang="en">English</a>
+        <a href="?lang=ja" data-lang="ja">日本語</a>
+      </div>
+    </nav>
+    <header>
+      <p class="eyebrow" data-i18n="eyebrow">Dumb Jokes · Overthinking department</p>
+      <h1 data-i18n="title">Kaguya Interaction</h1>
+      <p class="sub" data-i18n="subtitle">A questionable control panel for interacting with Kaguya Shinomiya. Every button is an invitation to overthink something.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="stats-title">
+      <h2 id="stats-title" data-i18n="statsTitle">Kaguya's current status</h2>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><span class="stat-label" data-i18n="friendship">Friendship</span><span class="stat-value" id="stat-friend">Friends</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="overthinking">Overthinking level</span><span class="stat-value" id="stat-overthink">0%</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="tea">Tea sessions</span><span class="stat-value" id="stat-tea">0</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="suspicion">Suspicion level</span><span class="stat-value" id="stat-suspicion">Low</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="prompt">Choose your next move</h2>
+      <div class="buttons">
+        <button data-action="friend">Befriend Kaguya</button>
+        <button data-action="tea">Invite Kaguya for Tea</button>
+        <button data-action="relax">Tell Kaguya to Relax</button>
+        <button data-action="chika">Mention Chika</button>
+        <button data-action="couple">Say "Couple but friends"</button>
+        <button data-action="analyze" class="danger">Ask Kaguya to Analyze Your Relationship</button>
+        <button data-action="secret">Tell Kaguya a Secret</button>
+        <button data-action="reset" class="danger">Reset Kaguya's Brain</button>
+      </div>
+    </section>
+    <footer data-i18n="footer">Unofficial joke interface. All buttons are fictional interactions and do not contact anyone.</footer>
+  </main>
+
+  <div class="modal-backdrop message-modal" id="message-modal" hidden>
+    <section class="modal neutral" id="message-box" role="dialog" aria-modal="true" aria-labelledby="message-title" aria-describedby="message-text">
+      <h2 id="message-title">Notice</h2>
+      <p id="message-text"></p>
+      <div class="modal-actions"><button class="cancel" id="close-message" type="button">Close</button></div>
+    </section>
+  </div>
+
+  <script>
+    const copy = {
+      en: {
+        eyebrow:"Dumb Jokes · Overthinking department", title:"Kaguya Interaction",
+        subtitle:"A questionable control panel for interacting with Kaguya Shinomiya. Every button is an invitation to overthink something.",
+        back:"← Back to Dumb Jokes", statsTitle:"Kaguya's current status", friendship:"Friendship",
+        overthinking:"Overthinking level", tea:"Tea sessions", suspicion:"Suspicion level",
+        prompt:"Choose your next move", friend:"Befriend Kaguya", teaButton:"Invite Kaguya for Tea",
+        relax:"Tell Kaguya to Relax", chika:"Mention Chika", couple:"Say \"Couple but friends\"",
+        analyze:"Ask Kaguya to Analyze Your Relationship", secret:"Tell Kaguya a Secret", reset:"Reset Kaguya's Brain",
+        friends:"Friends", low:"Low", medium:"Elevated", high:"Critical",
+        alreadyFriends:"You are already friends. Kaguya has confirmed this fact three times.",
+        friendAdded:"Friendship confirmed. Kaguya is pretending this was part of a larger strategy.",
+        teaDone:"Tea invitation accepted. Kaguya has already planned the conversation in 12 possible directions.",
+        relaxDone:"Kaguya says she is perfectly calm. Her internal monologue disagrees.",
+        chikaDone:"You mentioned Chika. Kaguya immediately suspects that Chika is involved somehow.",
+        coupleDone:"Kaguya: \"Couple but friends...?\n\nShe is now analyzing the grammar, the social implications, and Chika's possible involvement.",
+        analyzeDone:"Kaguya has opened 47 hypothetical scenarios and is requesting additional context. This was a mistake.",
+        secretDone:"Kaguya will keep your secret. She has also created a contingency plan in case the secret becomes relevant.",
+        resetDone:"Reset request received. Kaguya has begun overthinking whether resetting her brain is itself suspicious.",
+        notice:"Notice", close:"Close",
+        footer:"Unofficial joke interface. All buttons are fictional interactions and do not contact anyone."
+      },
+      ja: {
+        eyebrow:"くだらないジョーク · 考えすぎ対策部門", title:"かぐや ふれあいコーナー",
+        subtitle:"四宮かぐやと交流するための怪しい操作パネルです。どのボタンを押しても、何かを深読みするきっかけになります。",
+        back:"← ジョーク一覧に戻る", statsTitle:"かぐやの現在の状態", friendship:"友達関係",
+        overthinking:"考えすぎレベル", tea:"お茶会の回数", suspicion:"疑いレベル",
+        prompt:"次の行動を選んでください", friend:"かぐやと友達になる", teaButton:"かぐやをお茶に誘う",
+        relax:"かぐやに落ち着くよう言う", chika:"千花の話をする", couple:"「友達だけどカップル」と言う",
+        analyze:"関係性を分析してもらう", secret:"かぐやに秘密を話す", reset:"かぐやの脳をリセット",
+        friends:"友達", low:"低い", medium:"上昇中", high:"危険",
+        alreadyFriends:"もう友達です。かぐやはこの事実を3回確認しました。",
+        friendAdded:"友達関係が成立しました。かぐやはこれも作戦の一部だったふりをしています。",
+        teaDone:"お茶のお誘いは承諾されました。かぐやは会話の展開を12通り考えています。",
+        relaxDone:"かぐやは「落ち着いています」と言っています。脳内会議は反対しています。",
+        chikaDone:"千花の話をしました。かぐやは即座に千花が関係していると疑っています。",
+        coupleDone:"かぐや：「友達だけどカップル……？」\n\n文法、社会的な意味、そして千花が関係している可能性を分析し始めました。",
+        analyzeDone:"かぐやは47通りの仮説を立て、追加情報を求めています。これは失敗でした。",
+        secretDone:"かぐやは秘密を守ります。秘密が重要になった場合の対応計画も作成しました。",
+        resetDone:"リセット要求を受信しました。かぐやは脳をリセットすること自体が怪しいのではと考え始めました。",
+        notice:"お知らせ", close:"閉じる",
+        footer:"非公式のおふざけ画面です。ボタンは架空のアクションで、誰かに連絡することはありません。"
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const lang = params.get("lang") === "ja" ? "ja" : "en";
+    const t = copy[lang];
+    document.documentElement.lang = lang;
+    document.title = lang === "ja" ? "かぐや ふれあいコーナー — くだらないジョーク" : "Kaguya Interaction — Dumb Jokes";
+    document.querySelectorAll("[data-lang]").forEach(link => {
+      if (link.dataset.lang === lang) link.setAttribute("aria-current","page");
+    });
+    document.getElementById("back-link").href = "index.html?lang=" + lang;
+    document.getElementById("back-link").textContent = t.back;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll("[data-action]").forEach(button => {
+      const key = button.dataset.action;
+      const labels = {friend:t.friend,tea:t.teaButton,relax:t.relax,chika:t.chika,couple:t.couple,analyze:t.analyze,secret:t.secret,reset:t.reset};
+      button.textContent = labels[key];
+    });
+
+    const messageModal = document.getElementById("message-modal");
+    const messageBox = document.getElementById("message-box");
+    const messageTitle = document.getElementById("message-title");
+    const messageText = document.getElementById("message-text");
+    let overthinking = 0;
+    let teaCount = 0;
+    let suspicion = 0;
+
+    messageTitle.textContent = t.notice;
+    document.getElementById("close-message").textContent = t.close;
+
+    function showMessage(message, theme = "neutral") {
+      messageBox.className = "modal " + theme;
+      messageText.textContent = message;
+      messageModal.hidden = false;
+      document.getElementById("close-message").focus();
+    }
+    function closeMessage() { messageModal.hidden = true; }
+    function updateStats() {
+      document.getElementById("stat-overthink").textContent = overthinking + "%";
+      document.getElementById("stat-tea").textContent = String(teaCount);
+      document.getElementById("stat-suspicion").textContent = suspicion >= 5 ? t.high : suspicion >= 2 ? t.medium : t.low;
+    }
+    function handleAction(action) {
+      switch (action) {
+        case "friend":
+          return showMessage(t.friendAdded, "success");
+        case "tea":
+          teaCount++;
+          overthinking = Math.min(100, overthinking + 5);
+          updateStats();
+          return showMessage(t.teaDone, "success");
+        case "relax":
+          overthinking = Math.min(100, overthinking + 10);
+          updateStats();
+          return showMessage(t.relaxDone, "warning");
+        case "chika":
+          overthinking = Math.min(100, overthinking + 20);
+          suspicion = Math.min(5, suspicion + 1);
+          updateStats();
+          return showMessage(t.chikaDone, "warning");
+        case "couple":
+          overthinking = Math.min(100, overthinking + 25);
+          suspicion = Math.min(5, suspicion + 1);
+          updateStats();
+          return showMessage(t.coupleDone, "warning");
+        case "analyze":
+          overthinking = Math.min(100, overthinking + 30);
+          suspicion = Math.min(5, suspicion + 2);
+          updateStats();
+          return showMessage(t.analyzeDone, "error");
+        case "secret":
+          suspicion = Math.min(5, suspicion + 1);
+          updateStats();
+          return showMessage(t.secretDone, "success");
+        case "reset":
+          overthinking = 0;
+          suspicion = 0;
+          updateStats();
+          return showMessage(t.resetDone, "neutral");
+      }
+    }
+    document.querySelectorAll("[data-action]").forEach(button => {
+      button.addEventListener("click", () => handleAction(button.dataset.action));
+    });
+    document.getElementById("close-message").addEventListener("click", closeMessage);
+    messageModal.addEventListener("click", event => {
+      if (event.target === messageModal) closeMessage();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !messageModal.hidden) closeMessage();
+    });
+    updateStats();
+  </script>
+</body>
+</html>
