@@ -130,6 +130,7 @@
         friend:"Friend Rickroller", hangout:"Hangout with Rickroller", unfriend:"Unfriend Rickroller",
         date:"Date Rickroller", confess:"Confess to Rickroller", dump:"Dump Rickroller",
         adminAccess:"Admin Access", adminUnlocked:"ADMIN ACCESS GRANTED. Dating and dumping permissions have been unlocked. Please use your newfound power irresponsibly.",
+        dateAllowed:"Allowed (Admin Access)", dateUnlocked:"Admin credentials verified. Your date request with Rickroller has been approved.", dumpUnlocked:"Admin credentials verified. You have dumped Rickroller. He is confused."
         notFriends:"Not friends", friends:"Friends", denied:"Denied (Rickroller-side)",
         noFriend:"Error: You are not friends with Rickroller",
         alreadyFriends:"You are already friends with Rickroller.",
@@ -152,7 +153,8 @@
         hangouts:"遊んだ回数", datePermission:"デート許可", confessions:"告白回数",
         friend:"Rickrollerと友達になる", hangout:"Rickrollerと遊ぶ", unfriend:"Rickrollerと友達をやめる",
         date:"Rickrollerとデートする", confess:"Rickrollerに告白する", dump:"Rickrollerを振る",
-        adminAccess:"管理者アクセス", adminUnlocked:"管理者アクセスが許可されました。デートと別れる機能が解放されました。どうか新しい権限を無責任に使ってください。
+        adminAccess:"管理者アクセス", adminUnlocked:"管理者アクセスが許可されました。デートと別れる機能が解放されました。どうか新しい権限を無責任に使ってください。",
+        dateAllowed:"許可済み（管理者アクセス）", dateUnlocked:"管理者権限を確認。Rickrollerとのデート申請が承認されました。", dumpUnlocked:"管理者権限を確認。Rickrollerとの関係を終了しました。彼は困惑しています。",
         notFriends:"友達ではありません", friends:"友達", denied:"Rickroller側が拒否",
         noFriend:"エラー：Rickrollerとは友達ではありません",
         alreadyFriends:"すでにRickrollerと友達です。",
@@ -235,7 +237,7 @@
     function updateStats() {
       friendStat.textContent = isFriend ? t.friends : t.notFriends;
       hangoutStat.textContent = String(hangoutCount);
-      dateStat.textContent = t.denied;
+      dateStat.textContent = adminUnlocked ? t.dateAllowed : t.denied;
       confessionStat.textContent = String(confessionCount);
     }
 
@@ -244,6 +246,7 @@
       adminUnlocked = true;
       dateButton.disabled = false;
       dumpButton.disabled = false;
+      updateStats();
       showMessage(t.adminUnlocked, "success");
     });
 
@@ -265,13 +268,13 @@
           document.getElementById("cancel-unfriend").focus();
           return;
         case "date":
-          return showMessage(t.dateDenied, "error");
+          return adminUnlocked ? showMessage(t.dateUnlocked, "success") : showMessage(t.dateDenied, "error");
         case "confess":
           confessionCount += 1;
           updateStats();
           return showMessage(t.confessDone, "warning");
         case "dump":
-          return showMessage(t.dumpError, "error");
+          return adminUnlocked ? showMessage(t.dumpUnlocked, "warning") : showMessage(t.dumpError, "error");
       }
     }
 
